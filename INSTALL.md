@@ -18,14 +18,17 @@ The old repository wrapper still works when running from a source checkout:
 - Steam GTA V with an existing Proton prefix, or manually configured Proton and GTA paths.
 - `protontricks` or `winetricks` for first-run prefix setup.
 - `asar` for Majestic Launcher `app.asar` patching.
-- `mingw-w64-gcc` and `cmake` for rebuilding the Launcher 6.x native patcher.
+- `cmake` plus MinGW and Node headers for the Launcher 6.x native patcher rebuild:
+`mingw-w64-gcc` and `nodejs` (Arch)
+`g++-mingw-w64-x86-64` and `libnode-dev` (Ubuntu/Debian)
+`mingw64-gcc-c++` and `nodejs-devel` (Fedora/RHEL).
 - Optional: `xdotool` for Caps Lock cleanup before launch.
 
 Keep the project path ASCII-only. Proton, Wine, and some shell tools can fail on non-English paths.
 
 ## Arch Linux / AUR
 
-Current AUR package: <https://aur.archlinux.org/packages/majestic-linux-runner-git>
+Current AUR package: [https://aur.archlinux.org/packages/majestic-linux-runner-git](https://aur.archlinux.org/packages/majestic-linux-runner-git)
 
 With an AUR helper:
 
@@ -129,28 +132,21 @@ majestic-linux --config /path/to/majestic-runner.conf run
 ## First Run Checklist
 
 1. Create or review the config:
-
-   ```bash
+  ```bash
    majestic-linux config
-   ```
-
+  ```
 2. Check detected paths and dependencies:
-
-   ```bash
+  ```bash
    majestic-linux doctor
-   ```
-
+  ```
 3. Prepare the prefix and install/patch Majestic Launcher if needed:
-
-   ```bash
+  ```bash
    majestic-linux install
-   ```
-
+  ```
 4. Launch:
-
-   ```bash
+  ```bash
    majestic-linux run
-   ```
+  ```
 
 For GUI diagnostics during prefix setup:
 
@@ -158,3 +154,4 @@ For GUI diagnostics during prefix setup:
 majestic-linux install --gui
 majestic-linux run --gui
 ```
+

@@ -12,6 +12,34 @@ from .common import PatchStatus, read_text, write_text
 
 NATIVE_MARKER = "MAJESTIC_PROTON_NATIVE_PATCH_V1"
 
+# Debian/Ubuntu: /usr/x86_64-w64-mingw32/include
+# Fedora/RHEL:  /usr/x86_64-w64-mingw32/sys-root/mingw/include
+_MINGW_INCLUDE_CANDIDATES = (
+    Path("/usr/x86_64-w64-mingw32/include"),
+    Path("/usr/x86_64-w64-mingw32/sys-root/mingw/include"),
+)
+_MINGW_PTHREAD_CANDIDATES = (
+    Path("/usr/x86_64-w64-mingw32/bin/libwinpthread-1.dll"),
+    Path("/usr/x86_64-w64-mingw32/sys-root/mingw/bin/libwinpthread-1.dll"),
+)
+
+
+def _mingw_include_dir() -> Path:
+    for candidate in _MINGW_INCLUDE_CANDIDATES:
+        if (candidate / "windows.h").is_file():
+            return candidate
+    raise PatchError(
+        "Cannot find MinGW Windows headers (windows.h). "
+        "On Fedora install mingw64-headers; on Debian/Ubuntu install mingw-w64."
+    )
+
+
+def _mingw_winpthread_dll() -> Path | None:
+    for candidate in _MINGW_PTHREAD_CANDIDATES:
+        if candidate.is_file():
+            return candidate
+    return None
+
 
 def _replace_once(source: str, old: str, new: str, file: Path) -> str:
     if old not in source:
@@ -191,13 +219,18 @@ def build_native_module(package_root: Path, launcher_exe: Path, *, dry_run: bool
 
     # The published source is built by MSVC and contains casing/stdlib assumptions.
     _prepare_mingw_source(package_root)
+    mingw_include = _mingw_include_dir()
     with tempfile.TemporaryDirectory(prefix="majestic-native-cmake-") as temp_raw:
         temp = Path(temp_raw)
         include = temp / "include"
         include.mkdir()
-        mingw_include = Path("/usr/x86_64-w64-mingw32/include")
+        # MSVC uses PascalCase includes; MinGW ships lowercase names on a
+        # case-sensitive filesystem, so map the titles the sources expect.
         for requested, actual in (("Windows.h", "windows.h"), ("Shlobj.h", "shlobj.h"), ("Shlwapi.h", "shlwapi.h"), ("Psapi.h", "psapi.h"), ("RestartManager.h", "restartmanager.h")):
-            (include / requested).symlink_to(mingw_include / actual)
+            target = mingw_include / actual
+            if not target.is_file():
+                raise PatchError(f"MinGW header missing: {target}")
+            (include / requested).symlink_to(target)
 
         exports = subprocess.run(
             [tools["x86_64-w64-mingw32-objdump"], "-p", str(launcher_exe)],
@@ -233,8 +266,8 @@ def build_native_module(package_root: Path, launcher_exe: Path, *, dry_run: bool
         shutil.copy2(built, output)
 
     # libstdc++/libgcc are static, but GCC's std::thread still uses winpthreads.
-    pthread = Path("/usr/x86_64-w64-mingw32/bin/libwinpthread-1.dll")
-    if pthread.is_file():
+    pthread = _mingw_winpthread_dll()
+    if pthread is not None:
         shutil.copy2(pthread, output.parent / pthread.name)
     status.changed = True
     status.details.append("rebuilt native Proton addon")

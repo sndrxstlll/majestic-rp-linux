@@ -7,7 +7,7 @@ Steam, Proton, GTA V, compatdata/prefix, and Majestic Launcher, prepares the
 Wine prefix, applies launcher/runtime fixes, configures optional sidecars, and
 then launches Majestic through Proton.
 
-Support Discord: <https://discord.gg/fkNExq39Yg>
+Support Discord: [https://discord.gg/fkNExq39Yg](https://discord.gg/fkNExq39Yg)
 
 ## Requirements
 
@@ -15,7 +15,10 @@ Support Discord: <https://discord.gg/fkNExq39Yg>
 - Steam GTA V with a Proton prefix, or an explicitly configured Proton/GTA path.
 - `protontricks` or `winetricks` for first-run prefix setup.
 - `asar` for launcher `app.asar` patching.
-- `mingw-w64-gcc` and `cmake` for the Launcher 6.x native patcher rebuild.
+- `cmake` plus MinGW and Node headers for the Launcher 6.x native patcher rebuild:
+`mingw-w64-gcc` and `nodejs` (Arch)
+`g++-mingw-w64-x86-64` and `libnode-dev` (Ubuntu/Debian)
+`mingw64-gcc-c++` and `nodejs-devel` (Fedora/RHEL).
 - Optional: `xdotool` for Caps Lock cleanup before launch.
 
 Keep the project path ASCII-only. Proton, Wine, and some shell tools still get
@@ -452,8 +455,6 @@ logs/YYYY-MM-DD_HH-MM-SS.tar.gz
 
 Only the newest 30 log sessions are kept.
 
-
-
 The report is written to:
 
 ```text
@@ -529,3 +530,4 @@ majestic_linux/discord/    Discord RPC bridge support
 majestic_linux/radio/      read-only radio diagnostics
 examples/                  example config
 ```
+
